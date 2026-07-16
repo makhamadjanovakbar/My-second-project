@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WanderGlow — Интерактивный мини-гид по красивейшим местам мира</title>
+  <!-- Мета-теги для SEO -->
+  <meta name="description" content="WanderGlow — ваш яркий путеводитель по самым живописным и загадочным уголкам планеты. Выбирайте страны, исследуйте достопримечательности и планируйте свое идеальное путешествие!">
+  <meta name="keywords" content="туризм, достопримечательности, путеводитель, красивые места, путешествия, гид, Япония, Италия, Исландия, Бразилия, Египет">
+  <!-- Шрифты Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Plus+Jakarta+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <!-- Подключение стилей -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Фоновый холст для интерактивных светящихся частиц -->
+  <canvas id="particles-canvas"></canvas>
+
+  <!-- Глобальная обертка для размытия заднего фона -->
+  <div class="glow-bg-elements">
+    <div class="glow-sphere sphere-1"></div>
+    <div class="glow-sphere sphere-2"></div>
+    <div class="glow-sphere sphere-3"></div>
+  </div>
+
+  <!-- ШАПКА САЙТА -->
+  <header class="main-header" id="site-header">
+    <div class="header-container">
+      <a href="#" class="logo" id="logo-link">
+        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="10" stroke="url(#logo-grad)" stroke-width="2.5" />
+          <path d="M12 2C14.5 6 14.5 18 12 22" stroke="url(#logo-grad)" stroke-width="1.5" />
+          <path d="M12 2C9.5 6 9.5 18 12 22" stroke="url(#logo-grad)" stroke-width="1.5" />
+          <path d="M2 12C6 14.5 18 14.5 22 12" stroke="url(#logo-grad)" stroke-width="1.5" />
+          <path d="M2 12C6 9.5 18 9.5 22 12" stroke="url(#logo-grad)" stroke-width="1.5" />
+          <defs>
+            <linearGradient id="logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ff007f" />
+              <stop offset="100%" stop-color="#00f0ff" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="logo-text">Wander<span>Glow</span></span>
+      </a>
+
+      <!-- Поиск по достопримечательностям -->
+      <div class="search-bar-container" id="search-container">
+        <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="search-input" placeholder="Поиск места, страны или вайба..." autocomplete="off">
+        <button id="clear-search-btn" class="clear-btn" aria-label="Очистить поиск">&times;</button>
+      </div>
+
+      <!-- Навигация -->
+      <nav class="nav-menu" id="navigation">
+        <button class="nav-btn active" id="btn-explore" data-section="main-explorer">Исследовать</button>
+        <button class="nav-btn" id="btn-map" data-section="interactive-map-section">Карта мира</button>
+        <button class="nav-btn" id="btn-planner" data-section="itinerary-section">Мой Маршрут <span class="badge" id="itinerary-badge">0</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ОСНОВНОЙ КОНТЕНТ -->
+  <main class="content-wrapper">
+
+    <!-- ГЕРОЙ-СЕКЦИЯ -->
+    <section class="hero-section" id="hero-banner">
+      <div class="hero-content">
+        <span class="hero-tag">Ваш интерактивный мини-гид</span>
+        <h1 class="hero-title">Мир полон чудес.<br>Начните свое <span class="gradient-text">путешествие</span>.</h1>
+        <p class="hero-subtitle">Исследуйте яркие локации, от туманных неоновых улиц Токио до огненных закатов над великой скалой Улуру. Выберите свой идеальный маршрут прямо сейчас.</p>
+        
+        <!-- Быстрые тэги по настроению -->
+        <div class="hero-vibes">
+          <span class="vibe-btn active" data-vibe="all">🌈 Все места</span>
+          <span class="vibe-btn" data-vibe="nature">🌿 Природа</span>
+          <span class="vibe-btn" data-vibe="culture">🎨 Культура</span>
+          <span class="vibe-btn" data-vibe="history">⏳ История</span>
+          <span class="vibe-btn" data-vibe="adventure">🏄 Приключения</span>
+          <span class="vibe-btn" data-vibe="chill">🍹 Релакс</span>
+        </div>
+      </div>
+
+      <!-- Декоративный 3D-эффект карточки в герое -->
+      <div class="hero-visual" id="hero-3d-card">
+        <div class="visual-card-glow"></div>
+        <div class="visual-card-inner">
+          <img src="https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=800&q=80" alt="Красивый мир" id="hero-card-img">
+          <div class="visual-card-overlay">
+            <span class="visual-badge">Хит этой недели</span>
+            <h3 id="hero-card-title">Гора Фудзи, Япония</h3>
+            <p id="hero-card-desc">Исследуйте цветущие сакуры у подножия священного вулкана.</p>
+            <button class="visual-card-btn" id="hero-card-explore-btn">Подробнее &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- СЕКЦИЯ С ИНТЕРАКТИВНОЙ КАРТОЙ МИРА -->
+    <section class="map-section section-container hide" id="interactive-map-section">
+      <div class="section-header">
+        <span class="section-pre">Географический радар</span>
+        <h2 class="section-title">Интерактивная карта чудес</h2>
+        <p class="section-desc">Кликните на пульсирующую гео-точку на карте мира, чтобы быстро перенестись в соответствующую страну и открыть ее тайны.</p>
+      </div>
+
+      <div class="map-wrapper card-glass">
+        <!-- SVG Карта с континентами и точками -->
+        <svg class="world-map-svg" viewBox="0 0 1000 480" width="100%" height="100%">
+          <!-- Силуэты континентов (стилизованные) -->
+          <g class="continents-path">
+            <!-- Северная Америка -->
+            <path d="M 50,80 L 150,80 L 220,130 L 160,180 L 180,240 L 160,250 L 140,220 L 110,220 L 70,160 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+            <!-- Южная Америка -->
+            <path d="M 180,250 L 220,290 L 240,310 L 260,350 L 240,430 L 210,450 L 190,390 L 180,300 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+            <!-- Гренландия -->
+            <path d="M 220,30 L 270,25 L 300,50 L 260,80 Z" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+            <!-- Африка -->
+            <path d="M 400,240 L 450,220 L 510,240 L 540,280 L 530,340 L 500,410 L 470,410 L 450,330 L 400,270 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+            <!-- Евразия -->
+            <path d="M 380,120 L 420,90 L 500,70 L 600,60 L 750,70 L 850,90 L 880,140 L 800,240 L 700,250 L 620,270 L 540,240 L 480,200 L 420,200 L 380,180 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+            <!-- Австралия -->
+            <path d="M 760,340 L 840,330 L 870,360 L 830,410 L 760,390 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+          </g>
+
+          <!-- Сетка координат для эффекта радара -->
+          <g stroke="rgba(255,255,255,0.05)" stroke-width="0.5" stroke-dasharray="2,5">
+            <line x1="0" y1="80" x2="1000" y2="80" />
+            <line x1="0" y1="160" x2="1000" y2="160" />
+            <line x1="0" y1="240" x2="1000" y2="240" />
+            <line x1="0" y1="320" x2="1000" y2="320" />
+            <line x1="0" y1="400" x2="1000" y2="400" />
+            
+            <line x1="150" y1="0" x2="150" y2="480" />
+            <line x1="300" y1="0" x2="300" y2="480" />
+            <line x1="450" y1="0" x2="450" y2="480" />
+            <line x1="600" y1="0" x2="600" y2="480" />
+            <line x1="750" y1="0" x2="750" y2="480" />
+            <line x1="900" y1="0" x2="900" y2="480" />
+          </g>
+
+          <!-- Пульсирующие гео-точки для стран -->
+          <!-- Исландия -->
+          <g class="map-marker" data-country="iceland" transform="translate(420, 110)">
+            <circle class="ping" r="14" fill="#00f2fe" opacity="0.4" />
+            <circle class="core" r="5" fill="#00f2fe" />
+            <text class="marker-label" x="12" y="4" fill="#fff">Исландия</text>
+          </g>
+
+          <!-- Франция -->
+          <g class="map-marker" data-country="france" transform="translate(450, 160)">
+            <circle class="ping" r="14" fill="#7000ff" opacity="0.4" />
+            <circle class="core" r="5" fill="#7000ff" />
+            <text class="marker-label" x="12" y="4" fill="#fff">Франция</text>
+          </g>
+
+          <!-- Италия -->
+          <g class="map-marker" data-country="italy" transform="translate(480, 180)">
+            <circle class="ping" r="14" fill="#00f0ff" opacity="0.4" />
+            <circle class="core" r="5" fill="#00f0ff" />
+            <text class="marker-label" x="12" y="4" fill="#fff">Италия</text>
+          </g>
+
+          <!-- Египет -->
+          <g class="map-marker" data-country="egypt" transform="translate(520, 220)">
+            <circle class="ping" r="14" fill="#f9d423" opacity="0.4" />
+            <circle class="core" r="5" fill="#f9d423" />
+            <text class="marker-label" x="12" y="4" fill="#fff">Египет</text>
+          </g>
+
+          <!-- Япония -->
+          <g class="map-marker" data-country="japan" transform="translate(820, 175)">
+            <circle class="ping" r="14" fill="#ff007f" opacity="0.4" />
+            <circle class="core" r="5" fill="#ff007f" />
+            <text class="marker-label" x="-65" y="4" fill="#fff">Япония</text>
+          </g>
+
+          <!-- Бразилия -->
+          <g class="map-marker" data-country="brazil" transform="translate(230, 330)">
+            <circle class="ping" r="14" fill="#00ff87" opacity="0.4" />
+            <circle class="core" r="5" fill="#00ff87" />
+            <text class="marker-label" x="12" y="4" fill="#fff">Бразилия</text>
+          </g>
+
+          <!-- Австралия -->
+          <g class="map-marker" data-country="australia" transform="translate(820, 370)">
+            <circle class="ping" r="14" fill="#ff0844" opacity="0.4" />
+            <circle class="core" r="5" fill="#ff0844" />
+            <text class="marker-label" x="-75" y="4" fill="#fff">Австралия</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- СЕКЦИЯ: ИССЛЕДОВАТЕЛЬ (СТРАНЫ И ДОСТОПРИМЕЧАТЕЛЬНОСТИ) -->
+    <section class="explorer-section" id="main-explorer">
+      
+      <!-- Панель выбора стран (Карусель) -->
+      <div class="countries-carousel-container">
+        <h3 class="section-mini-title">Выберите страну назначения</h3>
+        <div class="countries-carousel" id="countries-list">
+          <!-- Карточки стран генерируются из JS -->
+          <div class="country-card active" data-country="all">
+            <div class="country-card-bg" style="background: linear-gradient(135deg, #1f1f2e 0%, #11111b 100%)"></div>
+            <div class="country-card-info">
+              <span class="country-flag">🌍</span>
+              <h4>Все страны</h4>
+              <p>Общий каталог красивейших локаций мира</p>
+            </div>
+            <div class="active-glow"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Блок с результатами и фильтрами -->
+      <div class="grid-controls">
+        <div class="results-info">
+          Найдено локаций: <span id="results-count" class="gradient-text font-bold">0</span>
+        </div>
+        <div class="filter-sorting">
+          <label for="sort-select">Сортировка: </label>
+          <select id="sort-select">
+            <option value="rating">По рейтингу (высокий)</option>
+            <option value="name">По алфавиту</option>
+            <option value="duration">По длительности</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Сетка красивых мест -->
+      <div class="places-grid" id="places-container">
+        <!-- Карточки мест генерируются из JS -->
+      </div>
+    </section>
+
+    <!-- СЕКЦИЯ: КОНСТРУКТОР МАРШРУТА -->
+    <section class="itinerary-section section-container hide" id="itinerary-section">
+      <div class="section-header">
+        <span class="section-pre">Ваше приключение</span>
+        <h2 class="section-title">Мой интерактивный маршрут</h2>
+        <p class="section-desc">Здесь собраны места, которые вы запланировали посетить. Вы можете выстроить их по порядку, рассчитать примерное время и экспортировать готовый план.</p>
+      </div>
+
+      <div class="itinerary-grid">
+        <!-- Список добавленных мест -->
+        <div class="itinerary-list-container card-glass">
+          <div class="itinerary-list-header">
+            <h3>Точки на карте вашей мечты</h3>
+            <button class="clear-all-btn" id="clear-all-itinerary">Очистить всё</button>
+          </div>
+          <div class="itinerary-list" id="itinerary-items">
+            <!-- Элементы добавляются динамически -->
+            <div class="empty-state" id="itinerary-empty">
+              <div class="empty-icon">🎒</div>
+              <h4>Ваш рюкзак пока пуст</h4>
+              <p>Нажимайте кнопку «Добавить в маршрут» в карточках мест, чтобы наполнить свое путешествие.</p>
+              <button class="empty-action-btn" id="go-explore-btn">Перейти к обзору</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Сводная информация и Инструменты экспорта -->
+        <div class="itinerary-summary-card card-glass">
+          <h3>Параметры поездки</h3>
+          <div class="summary-stats">
+            <div class="stat-item">
+              <span class="stat-label">Всего стран:</span>
+              <span class="stat-value" id="stat-countries">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Всего локаций:</span>
+              <span class="stat-value" id="stat-places">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Оценка времени:</span>
+              <span class="stat-value" id="stat-duration">~0 дней</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Бюджет поездки:</span>
+              <span class="stat-value" id="stat-budget">Эконом / Средний</span>
+            </div>
+          </div>
+
+          <div class="itinerary-visual-timeline" id="timeline-connector">
+            <!-- Стилизованная графическая цепочка из JS -->
+          </div>
+
+          <div class="action-buttons-group">
+            <button class="action-btn btn-primary" id="btn-export-pdf">
+              <span>Экспортировать маршрут (TXT)</span>
+            </button>
+            <button class="action-btn btn-secondary" id="btn-share-itinerary">Поделиться с друзьями</button>
+          </div>
+          
+          <div class="notification-toast" id="toast-message">Ссылка скопирована в буфер обмена!</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- СЛАЙДЕР-ПАНЕЛЬ С ДЕТАЛЬНЫМ ОПИСАНИЕМ МЕСТА (ДРАУЭР) -->
+  <div class="drawer-overlay" id="drawer-overlay"></div>
+  <aside class="detail-drawer" id="detail-drawer">
+    <button class="close-drawer-btn" id="close-drawer-btn" aria-label="Закрыть">&times;</button>
+    
+    <div class="drawer-hero">
+      <img src="" alt="" id="drawer-img">
+      <div class="drawer-hero-overlay">
+        <span class="drawer-country-tag" id="drawer-country-badge">Япония</span>
+        <h2 id="drawer-title">Название места</h2>
+      </div>
+    </div>
+
+    <div class="drawer-content">
+      <!-- Метрики места -->
+      <div class="drawer-metrics">
+        <div class="metric-box">
+          <span class="metric-icon">⭐</span>
+          <span class="metric-val" id="metric-rating">4.9</span>
+          <span class="metric-lbl">Рейтинг</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-icon">⏳</span>
+          <span class="metric-val" id="metric-duration">1-2 дня</span>
+          <span class="metric-lbl">Длительность</span>
+        </div>
+        <div class="metric-box">
+          <span class="metric-icon">💰</span>
+          <span class="metric-val" id="metric-cost">Средний</span>
+          <span class="metric-lbl">Бюджет</span>
+        </div>
+      </div>
+
+      <!-- Полное описание -->
+      <div class="drawer-section">
+        <h3>О месте</h3>
+        <p id="drawer-desc">Описание локации...</p>
+      </div>
+
+      <!-- Лучшее время для посещения -->
+      <div class="drawer-section icon-block-section">
+        <div class="icon-block-icon">📅</div>
+        <div>
+          <h4>Лучшее время для визита</h4>
+          <p id="drawer-best-time">Июль — Август</p>
+        </div>
+      </div>
+
+      <!-- Интерактивный Чеклист дел в этой локации -->
+      <div class="drawer-section">
+        <h3>Чеклист путешественника</h3>
+        <p class="section-sub">Отметьте дела, которые планируете совершить:</p>
+        <ul class="drawer-checklist" id="drawer-checklist-items">
+          <!-- Генерируется из JS -->
+        </ul>
+      </div>
+
+      <!-- Кнопка планирования -->
+      <div class="drawer-actions">
+        <button class="add-to-itinerary-btn" id="drawer-add-itinerary-btn">Добавить в маршрут</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ФУТЕР САЙТА -->
+  <footer class="main-footer">
+    <div class="footer-container">
+      <div class="footer-brand">
+        <span class="logo-text">Wander<span>Glow</span></span>
+        <p>Ваш яркий визуальный гид по самым захватывающим местам нашей прекрасной планеты.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Навигация</h4>
+        <ul>
+          <li><a href="#" class="footer-nav-link" data-section="main-explorer">Главный гид</a></li>
+          <li><a href="#" class="footer-nav-link" data-section="interactive-map-section">Карта мира</a></li>
+          <li><a href="#" class="footer-nav-link" data-section="itinerary-section">Конструктор маршрутов</a></li>
+        </ul>
+      </div>
+      <div class="footer-stats">
+        <h4>Статистика гида</h4>
+        <div class="f-stats-grid">
+          <div><span>7+</span> Стран</div>
+          <div><span>16+</span> Чудес</div>
+          <div><span>100%</span> Красочно</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 WanderGlow Travel. Разработано с душой для настоящих первооткрывателей.</p>
+    </div>
+  </footer>
+
+  <!-- Подключение скриптов -->
+  <script src="places-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
